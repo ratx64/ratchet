@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "canonical_root": ".agents/skills",
+  "mirrors": [
+    ".grok/skills",
+    ".claude/skills"
+  ],
+  "managed_paths": [
+    "design-ui/SKILL.md",
+    "eval/SKILL.md",
+    "humanize-copy/SKILL.md",
+    "maintenance/SKILL.md",
+    "release/SKILL.md",
+    "review/SKILL.md",
+    "security-audit/SKILL.md",
+    "verify/SKILL.md"
+  ]
+}

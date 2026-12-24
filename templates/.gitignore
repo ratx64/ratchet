@@ -1,0 +1,22 @@
+# Environment files: commit only sanitized examples, never live credentials.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Private keys and local credentials
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local/editor/OS artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Common local output (review before adopting)
+coverage/
+playwright-report/
+test-results/

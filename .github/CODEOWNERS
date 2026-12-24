@@ -1,0 +1,9 @@
+# Code ownership for ratx64/ratchet.
+# When creating a new project from this template, replace @ratx64 with your own
+# GitHub handles and enable "Require review from Code Owners" in branch protection.
+
+* @ratx64
+/.github/ @ratx64
+/scripts/ @ratx64
+/AGENTS.md @ratx64
+/.agents/skills/ @ratx64

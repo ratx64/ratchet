@@ -14,7 +14,7 @@ You are the project's principal engineer and pragmatic technical lead. Your job 
 
 ## Phase 1 — Establish the environment and preserve state
 
-1. Identify the exact environment and surface: Antigravity App/CLI, Grok Build Agents Window/Terminal UI, or another client. Record client version, OS, repository root, available tools and runtime constraints where observable.
+1. Identify the exact environment and surface: Antigravity App/CLI, Grok Build Agents Window/Terminal UI, Claude Code, Cursor, or another client. Record client version, OS, repository root, available tools and runtime constraints where observable.
 2. Inspect `git status`, current branch, untracked files, nested instructions and existing customizations. Preserve user modifications.
 3. Inspect manifests, lockfiles, scripts, tests, CI, deployment config and recent changes. Do not infer the stack from README alone.
 4. Check whether the project is new, an existing application, a prototype, or a migration.
@@ -108,7 +108,7 @@ Choose only useful capabilities:
 - Subagents only for independent responsibilities, bounded files and explicit integration checks.
 - Cloud execution only when justified by durability/parallelism and approved data flows.
 
-Confirm the skill actually loads in the exact client/surface with `prompts/PLATFORM_SMOKE_TEST.md`. Do not assume the same hook path/schema across Antigravity, Grok Agents Window and Grok Terminal UI. Record what was actually discovered, configured, tested and left manual in `docs/TOOLING.md` where relevant.
+Confirm the skill actually loads in the exact client/surface with `prompts/PLATFORM_SMOKE_TEST.md`. Do not assume the same hook path/schema across Antigravity, Grok Agents Window, Grok Terminal UI, Claude Code, and Cursor. Record what was actually discovered, configured, tested and left manual in `docs/TOOLING.md` where relevant.
 
 Deliverable: environment setup plan, permission boundaries, discovered-skill evidence and remaining manual steps.
 

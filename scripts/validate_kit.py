@@ -17,12 +17,13 @@ except ModuleNotFoundError:  # pragma: no cover - Python <3.11 fallback
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = [
-    "LICENSE", "SECURITY.md", "VERSION", "AGENTS.md", "PROJECT.md", "README.md", "CHANGELOG.md",
+    "LICENSE", "SECURITY.md", "VERSION", "AGENTS.md", "CLAUDE.md", "PROJECT.md", "README.md", "CHANGELOG.md",
     "prompts/START_PROJECT.md", "prompts/START_TASK.md",
     "prompts/PROJECT_KICKOFF_PROMPT.md", "prompts/PLATFORM_SMOKE_TEST.md",
     "docs/README.md", "docs/OPERATING_PROFILES.md", "docs/UPSTREAM_TOOLS.md", "docs/KIT_MAINTENANCE.md",
     "platforms/README.md", "platforms/COMPATIBILITY_MATRIX.md",
     "platforms/google-antigravity/README.md", "platforms/grok-build/README.md",
+    "platforms/claude-code/README.md", "platforms/cursor/README.md",
     "scripts/sync_skills.py", "scripts/build_release.py", "tests/test_validate_kit.py",
     "templates/AI_DATA_POLICY.md", "templates/AI_AGENT_THREAT_MODEL.md", "templates/SECURITY.md",
     "templates/QUALITY_STRATEGY.md", "templates/RELEASE.md", "templates/AI_EVALUATION.md",
@@ -496,6 +497,26 @@ def validate_hooks_and_permissions(errors: list[str]) -> int:
                     _extract_hook_commands(toml_data["hooks"], commands)
                     for cmd in commands:
                         _check_hook_command(cmd, grok_toml, errors)
+
+    # Project MCP configs (.mcp.json for Claude Code / Grok, .cursor/mcp.json for Cursor / Grok)
+    for mrel in (Path(".mcp.json"), Path(".cursor/mcp.json")):
+        mfile = ROOT / mrel
+        if not mfile.is_file() or _is_link_or_junction(mfile):
+            continue
+        checked += 1
+        try:
+            mdata = json.loads(mfile.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(mdata, dict) or not isinstance(mdata.get("mcpServers"), dict):
+            errors.append(f"MCP config must contain an object with 'mcpServers' map: {mrel.as_posix()}")
+            continue
+        for srv_name, srv_cfg in mdata["mcpServers"].items():
+            if not isinstance(srv_cfg, dict) or not any(
+                isinstance(srv_cfg.get(k), str) and srv_cfg.get(k).strip()
+                for k in ("command", "url", "serverUrl")
+            ):
+                errors.append(f"invalid MCP server entry {srv_name!r} in {mrel.as_posix()}: expected command or url")
     return checked
 
 
@@ -631,6 +652,11 @@ def validate_layout(errors: list[str]) -> None:
         errors.append("VERSION must be semantic version MAJOR.MINOR.PATCH")
     if f"v{version}" not in (ROOT / "README.md").read_text(encoding="utf-8"):
         errors.append("README version does not match VERSION")
+    claude_md = ROOT / "CLAUDE.md"
+    if claude_md.is_file() and not _is_link_or_junction(claude_md):
+        non_empty = [line.strip() for line in claude_md.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if non_empty != ["@AGENTS.md"]:
+            errors.append("CLAUDE.md must contain only the '@AGENTS.md' pointer so instructions do not drift")
 
 
 def main() -> int:

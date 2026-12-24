@@ -21,6 +21,8 @@ The maintained surfaces are listed in `platforms/COMPATIBILITY_MATRIX.md`:
 - Google Antigravity CLI
 - Grok Build Agents Window
 - Grok Build Terminal UI
+- Claude Code
+- Cursor
 
 A vendor may change one surface without changing the others. Record exact client version, OS, documentation URL and access date when a surface is reviewed. Do not copy hook schemas across surfaces.
 

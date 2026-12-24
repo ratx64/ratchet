@@ -15,6 +15,7 @@
 Thumbs.db
 *.swp
 *.swo
+.claude/settings.local.json
 
 # Common local output (review before adopting)
 coverage/

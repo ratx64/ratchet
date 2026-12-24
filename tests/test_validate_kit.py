@@ -123,13 +123,23 @@ class HooksAndPermissionsTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / ".grok/config.toml").write_text('[permission]\ndeny = ["Bash(unclosed"]\n', encoding="utf-8")
+            (root / ".cursor").mkdir()
+            (root / ".cursor/hooks.json").write_text(
+                json.dumps({"version": 1, "hooks": {"beforeShellExecution": [{"command": "./scripts/missing_cursor_hook.sh"}]}}),
+                encoding="utf-8",
+            )
+            (root / ".mcp.json").write_text(json.dumps({"mcpServers": {"bad": {}}}), encoding="utf-8")
+            (root / ".cursor/mcp.json").write_text(json.dumps({"notMcp": {}}), encoding="utf-8")
             errors = []
             with patch.object(validate_kit, "ROOT", root):
                 validate_kit.validate_hooks_and_permissions(errors)
             self.assertTrue(any("missing.sh" in e for e in errors))
             self.assertTrue(any("no_such.py" in e for e in errors))
+            self.assertTrue(any("missing_cursor_hook.sh" in e for e in errors))
             self.assertTrue(any("BadRule((unclosed" in e for e in errors))
             self.assertTrue(any("Bash(unclosed" in e for e in errors))
+            self.assertTrue(any("invalid MCP server entry 'bad'" in e for e in errors))
+            self.assertTrue(any("mcpServers" in e for e in errors))
 
     def test_accepts_existing_hook_script_and_valid_permission_rules(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -142,9 +152,28 @@ class HooksAndPermissionsTests(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / ".grok/config.toml").write_text('[permission]\ndeny = ["Bash(rm -rf *)"]\n', encoding="utf-8")
+            (root / ".mcp.json").write_text(json.dumps({"mcpServers": {"ok": {"command": "python", "args": ["-c", "pass"]}}}), encoding="utf-8")
+            (root / ".cursor").mkdir()
+            (root / ".cursor/mcp.json").write_text(json.dumps({"mcpServers": {"remote": {"url": "https://example.com/mcp"}}}), encoding="utf-8")
             errors = []
             with patch.object(validate_kit, "ROOT", root):
                 validate_kit.validate_hooks_and_permissions(errors)
+            self.assertEqual(errors, [])
+
+    def test_claude_md_must_be_agents_md_pointer(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "VERSION").write_text("1.1.0\n", encoding="utf-8")
+            (root / "README.md").write_text("# Ratchet v1.1.0\n", encoding="utf-8")
+            (root / "CLAUDE.md").write_text("# Duplicated contract\n", encoding="utf-8")
+            errors = []
+            with patch.object(validate_kit, "ROOT", root):
+                validate_kit.validate_layout(errors)
+            self.assertTrue(any("CLAUDE.md" in e for e in errors))
+            (root / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
+            errors = []
+            with patch.object(validate_kit, "ROOT", root):
+                validate_kit.validate_layout(errors)
             self.assertEqual(errors, [])
 
 
@@ -331,7 +360,7 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(build_release.validate_archive(destination), [])
                 with zipfile.ZipFile(destination) as archive:
                     names = archive.namelist()
-                    self.assertTrue(any(name == "ratchet-v1.0.0/README.md" for name in names))
+                    self.assertTrue(any(name == "ratchet-v1.1.0/README.md" for name in names))
                     self.assertFalse(any("/ratchet/" in name or "/project-start-kit/" in name for name in names))
                     self.assertIsNone(archive.testzip())
 

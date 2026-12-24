@@ -1,6 +1,6 @@
-# Ratchet v1.0.0
+# Ratchet v1.1.0
 
-A risk-adaptive, agent-agnostic development operating system for **Google Antigravity** and **Grok Build**. Ratchet locks in verification, threat modeling, and progressive operating profiles—supplying project instructions, reusable skills, governance templates, portable stdlib validators, and surface-specific setup guides.
+A risk-adaptive, agent-agnostic development operating system for **Google Antigravity**, **Grok Build**, **Claude Code**, and **Cursor**. Ratchet locks in verification, threat modeling, and progressive operating profiles—supplying project instructions, reusable skills, governance templates, portable stdlib validators, and surface-specific setup guides.
 
 > **Operating principle:** Be exhaustive about understanding and verification; be economical about implementation.
 
@@ -40,14 +40,15 @@ See `docs/OPERATING_PROFILES.md`. If unsure, select the higher profile until ris
 ## Permanent core
 
 - `AGENTS.md` — compact, always-on agent contract.
+- `CLAUDE.md` — 1-line `@AGENTS.md` pointer so Claude Code loads the shared contract without duplicating it.
 - `PROJECT.md` — current project intent, profile, evidence, success criteria, risks and approval boundaries.
 - `prompts/START_PROJECT.md` — evidence-led kickoff and architecture workflow.
 - `prompts/PROJECT_KICKOFF_PROMPT.md` — short kickoff entry point that invokes `START_PROJECT.md`.
 - `prompts/START_TASK.md` — task-level execution and handoff contract.
 - `prompts/PLATFORM_SMOKE_TEST.md` — harmless runtime checks that confirm actual discovery and behavior.
-- `.agents/skills/` — canonical source for reusable project skills.
+- `.agents/skills/` — canonical source for reusable project skills (read directly by Antigravity, Grok Build `1.0.112+`, and Cursor).
 - `.grok/skills/` — generated mirror retained for older Grok Build Terminal UI builds (`grok 1.0.112+` also reads `.agents/skills/` directly, with `.grok/skills/` taking higher priority).
-- `.claude/skills/` — optional compatibility mirror; not a guarantee of full Claude Code setup.
+- `.claude/skills/` — generated mirror for Claude Code.
 - `scripts/` and `tests/` — portable, standard-library validation, skill synchronization and reproducible release packaging.
 - `docs/KIT_MAINTENANCE.md` — how to review upstream changes, test compatibility and publish this kit.
 - `.github/workflows/validate-kit.yml` — pinned-action CI for this kit only, not for an application copied from it.
@@ -88,8 +89,10 @@ These are repository-level paths as documented by the vendors on **24 December 2
 | Antigravity CLI | Root `AGENTS.md` / `GEMINI.md` and `.agents/` | `.agents/skills/` | `.agents/hooks.json` |
 | Grok Build Agents Window | Root `AGENTS.md` | `.agents/skills/` or `.cursor/skills/` | `.cursor/hooks.json` |
 | Grok Build Terminal UI | Root `AGENTS.md` (requires folder trust) | `.grok/skills/`, `.agents/skills/`, `.claude/skills/`, `.cursor/skills/` (requires folder trust) | `.grok/hooks/*.json` (requires folder trust; fails open unless `"failClosed": true`) |
+| Claude Code | Root `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` | `.claude/settings.json` (`hooks` block) |
+| Cursor | Root `AGENTS.md` (optional `.cursor/rules/*.mdc`) | `.agents/skills/` or `.cursor/skills/` | `.cursor/hooks.json` |
 
-For Antigravity, workspace skills live under `.agents/skills`; executable repository customizations may require workspace trust, and MCP servers use `~/.gemini/config/mcp_config.json` or plugin `mcp_config.json`. For Grok Agents Window, repository hooks use `.cursor/hooks.json`; cloud agents load command-based project hooks, not local user-level hooks. For Grok Terminal UI (`1.0.112+`), folder trust gates `AGENTS.md`, project skills, hooks, and repo-local MCP/LSP together, and `.grok/skills/` outranks `.agents/skills/`—so keep mirrors synced via `sync_skills.py` whenever mirrors are present. Do not mix hook schemas between surfaces. See `platforms/` for exact instructions and official links.
+For Antigravity, workspace skills live under `.agents/skills`; executable repository customizations may require workspace trust, and MCP servers use `~/.gemini/config/mcp_config.json` or plugin `mcp_config.json`. For Grok Agents Window, repository hooks use `.cursor/hooks.json`; cloud agents load command-based project hooks, not local user-level hooks. For Grok Terminal UI (`1.0.112+`), folder trust gates `AGENTS.md`, project skills, hooks, and repo-local MCP/LSP together, and `.grok/skills/` outranks `.agents/skills/`—so keep mirrors synced via `sync_skills.py` whenever mirrors are present. For Claude Code, root `CLAUDE.md` imports `@AGENTS.md`, skills live in `.claude/skills/` (kept in sync by `sync_skills.py`), and project MCP servers live in `.mcp.json`. For Cursor, root `AGENTS.md` and `.agents/skills/` load natively while project MCP servers use `.cursor/mcp.json`. Do not mix hook schemas between surfaces. See `platforms/` for exact instructions and official links.
 
 ## Frontend toolchain (only for projects with a visual interface)
 
@@ -107,8 +110,12 @@ The full sequence has four distinct roles:
    # Antigravity App; use -a antigravity-cli for Antigravity CLI
    npx skills add anthropics/skills --skill frontend-design -a antigravity --copy
 
-   # Grok Build Agents Window (Grok Terminal UI also reads this kit's .grok mirror)
+   # Grok Build or Cursor (both read .agents/skills/)
    npx skills add anthropics/skills --skill frontend-design -a grok --copy
+   npx skills add anthropics/skills --skill frontend-design -a cursor --copy
+
+   # Claude Code (writes to .claude/skills/; or install to .agents/skills/ and run sync_skills.py)
+   npx skills add anthropics/skills --skill frontend-design -a claude-code --copy
    ```
 
 2. **Impeccable as the main design workflow** — translate the approved direction into a usable design system; shape, critique and polish the interface.
@@ -183,6 +190,10 @@ Core platform sources:
 - Grok Agents Window hooks: <https://docs.grok.com/build/agents-window/hooks>
 - Grok Terminal UI skills/plugins: <https://docs.grok.com/build/features/skills-plugins-marketplaces>
 - Grok Terminal UI hooks: <https://docs.grok.com/build/features/hooks>
+- Claude Code memory & skills: <https://code.claude.com/docs/en/skills>
+- Claude Code hooks & settings: <https://code.claude.com/docs/en/hooks>
+- Cursor rules & skills: <https://cursor.com/docs/context/skills>
+- Cursor hooks: <https://cursor.com/docs/agent/hooks>
 - GitHub Actions secure use: <https://docs.github.com/en/actions/reference/security/secure-use>
 - NIST SSDF: <https://csrc.nist.gov/pubs/sp/800/218/final>
 - NIST AI RMF & AI Agent Standards Initiative: <https://www.nist.gov/itl/ai-risk-management-framework>

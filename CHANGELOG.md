@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — 2026-12-24
+
+Added first-class **Claude Code** and **Cursor** support alongside Google Antigravity and Grok Build.
+
+- Added root `CLAUDE.md` (`@AGENTS.md` pointer) so Claude Code loads the shared contract without duplicating `AGENTS.md` or inflating Grok's context window.
+- Added dedicated setup guides: `platforms/claude-code/README.md` and `platforms/cursor/README.md`.
+- Upgraded `.claude/skills/` mirror documentation to first-class Claude Code support and documented Cursor's native `.agents/skills/` discovery.
+- Expanded `platforms/COMPATIBILITY_MATRIX.md`, `README.md`, `prompts/PLATFORM_SMOKE_TEST.md`, `prompts/START_PROJECT.md`, and `docs/KIT_MAINTENANCE.md` for all six surfaces.
+- Added `.claude/settings.local.json` to `.gitignore` and `templates/.gitignore`.
+- Extended `scripts/validate_kit.py` and `tests/test_validate_kit.py` to require and validate `CLAUDE.md` (`@AGENTS.md` pointer), `platforms/claude-code/README.md`, `platforms/cursor/README.md`, `.cursor/hooks.json` command paths, and `.mcp.json` / `.cursor/mcp.json` structure.
+
 ## 1.0.0 — 2026-12-24
 
 Initial public open-source release of Ratchet (`ratx64/ratchet`) under the MIT License.

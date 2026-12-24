@@ -5,7 +5,7 @@ Run this harmless test after installing the kit in the exact client/surface and 
 ## 1. Identify the runtime
 
 Record:
-- Product and exact surface (Antigravity App, Antigravity CLI, Grok Agents Window, Grok Terminal UI).
+- Product and exact surface (Antigravity App, Antigravity CLI, Grok Agents Window, Grok Terminal UI, Claude Code, Cursor).
 - Client version and operating system.
 - Workspace/repository root (confirm `.git` exists if your surface walks to the repo root).
 - Trust/restricted-mode state.
@@ -24,6 +24,16 @@ Confirm in the JSON output:
 - `skills` lists all 8 project skills (`verify`, `review`, `humanize-copy`, `security-audit`, `release`, `eval`, `design-ui`, `maintenance`) from the expected project path (`.agents/skills/` or synced `.grok/skills/`).
 - `permissions.skipped` is empty (`[]`) and `hookLoadErrors` contains no project errors.
 - `mcpServers` contains only approved servers.
+
+### Automated MCP check (Claude Code)
+
+In Claude Code, run:
+
+```bash
+claude mcp list
+```
+
+Confirm no unexpected `.mcp.json` servers are connected (unapproved project servers should remain `Pending approval`).
 
 ## 2. Confirm project instructions
 
